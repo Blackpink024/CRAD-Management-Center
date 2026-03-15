@@ -33,14 +33,15 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
         setReceiptRef("");
         toast({ title: "Payment submitted successfully. Awaiting staff verification." });
       },
-      onError: () => {
-        toast({ title: "Failed to submit payment. Please try again.", variant: "destructive" });
+      onError: (error: any) => {
+        const message = error?.response?.data?.message || error?.message || "Failed to submit payment. Please try again.";
+        toast({ title: "Payment submission failed", description: message, variant: "destructive" });
       },
     },
   });
 
   const handleSubmitPayment = () => {
-    if (!selectedRequest || !amount || Number(amount) <= 0) return;
+    if (!selectedRequest || !amount || Number(amount) < 0) return;
     submitPayment.mutate({
       data: {
         researchId: selectedRequest.id,
@@ -180,7 +181,7 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
               <Button variant="outline" onClick={() => setPaymentOpen(false)}>Cancel</Button>
               <Button
                 onClick={handleSubmitPayment}
-                disabled={submitPayment.isPending || !amount || Number(amount) <= 0}
+                disabled={submitPayment.isPending || !amount || Number(amount) < 0}
               >
                 {submitPayment.isPending ? "Submitting..." : "Submit Payment"}
               </Button>
