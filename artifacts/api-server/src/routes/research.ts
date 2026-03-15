@@ -22,6 +22,8 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
       proposalFile: researchRequestsTable.proposalFile,
       status: researchRequestsTable.status,
       assignedAdviser: researchRequestsTable.assignedAdviser,
+      defenseScheduledAt: researchRequestsTable.defenseScheduledAt,
+      defenseGrade: researchRequestsTable.defenseGrade,
       createdAt: researchRequestsTable.createdAt,
       researcherName: usersTable.name,
     })
@@ -98,6 +100,8 @@ router.get("/:id", requireAuth, async (req: AuthRequest, res) => {
       proposalFile: researchRequestsTable.proposalFile,
       status: researchRequestsTable.status,
       assignedAdviser: researchRequestsTable.assignedAdviser,
+      defenseScheduledAt: researchRequestsTable.defenseScheduledAt,
+      defenseGrade: researchRequestsTable.defenseGrade,
       createdAt: researchRequestsTable.createdAt,
       researcherName: usersTable.name,
     })
@@ -174,6 +178,100 @@ router.post("/:id/assign-adviser", requireAuth, requireRole("staff", "admin"), a
     researcherName: researcher[0]?.name,
     adviserName: adviser[0]?.name,
   });
+});
+
+router.post("/:id/schedule-defense", requireAuth, requireRole("staff", "admin"), async (req: AuthRequest, res) => {
+  const id = parseInt(req.params.id);
+  const { scheduleDate, message } = req.body;
+  const user = req.user!;
+
+  if (!scheduleDate) {
+    res.status(400).json({ error: "Bad Request", message: "scheduleDate is required" });
+    return;
+  }
+
+  const parsedDate = new Date(scheduleDate);
+  if (isNaN(parsedDate.getTime())) {
+    res.status(400).json({ error: "Bad Request", message: "Invalid date format for scheduleDate" });
+    return;
+  }
+
+  const existing = await db.select().from(researchRequestsTable).where(eq(researchRequestsTable.id, id)).limit(1);
+  if (!existing.length) {
+    res.status(404).json({ error: "Not Found", message: "Research request not found" });
+    return;
+  }
+
+  if (existing[0].status !== "pending_defense") {
+    res.status(400).json({ error: "Bad Request", message: "Research is not in 'pending_defense' status" });
+    return;
+  }
+
+  const [updated] = await db.update(researchRequestsTable).set({
+    defenseScheduledAt: new Date(scheduleDate),
+  }).where(eq(researchRequestsTable.id, id)).returning();
+
+  const formattedDate = new Date(scheduleDate).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  await createNotification(updated.researcherId, `Your final defense for "${updated.researchTitle}" has been scheduled for ${formattedDate}.${message ? ` Note: ${message}` : ""}`);
+  await createAuditLog(user.id, `Scheduled final defense for research ${id} on ${formattedDate}`);
+
+  const adviserName = updated.assignedAdviser
+    ? (await db.select({ name: usersTable.name }).from(usersTable).where(eq(usersTable.id, updated.assignedAdviser)).limit(1))[0]?.name
+    : null;
+  const researcherName = (await db.select({ name: usersTable.name }).from(usersTable).where(eq(usersTable.id, updated.researcherId)).limit(1))[0]?.name;
+
+  res.json({ ...updated, researcherName, adviserName });
+});
+
+router.post("/:id/submit-defense-grade", requireAuth, requireRole("student", "admin"), async (req: AuthRequest, res) => {
+  const id = parseInt(req.params.id);
+  const { grade } = req.body;
+  const user = req.user!;
+
+  if (!grade) {
+    res.status(400).json({ error: "Bad Request", message: "grade is required" });
+    return;
+  }
+
+  const existing = await db.select().from(researchRequestsTable).where(eq(researchRequestsTable.id, id)).limit(1);
+  if (!existing.length) {
+    res.status(404).json({ error: "Not Found", message: "Research request not found" });
+    return;
+  }
+
+  if (existing[0].status !== "pending_defense") {
+    res.status(400).json({ error: "Bad Request", message: "Research is not in 'pending_defense' status" });
+    return;
+  }
+
+  if (user.role === "student" && existing[0].researcherId !== user.id) {
+    res.status(403).json({ error: "Forbidden", message: "You can only submit grades for your own research" });
+    return;
+  }
+
+  if (!existing[0].defenseScheduledAt) {
+    res.status(400).json({ error: "Bad Request", message: "Defense has not been scheduled yet. Please wait for staff to schedule your defense." });
+    return;
+  }
+
+  const [updated] = await db.update(researchRequestsTable).set({
+    defenseGrade: grade,
+    status: "for_final_approval",
+  }).where(eq(researchRequestsTable.id, id)).returning();
+
+  const staffUsers = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "staff"));
+  const adminUsers = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "admin"));
+  for (const u of [...staffUsers, ...adminUsers]) {
+    await createNotification(u.id, `Student has submitted defense grade for "${updated.researchTitle}". Ready for final approval.`);
+  }
+  await createAuditLog(user.id, `Submitted defense grade "${grade}" for research ${id}`);
+
+  const adviserName = updated.assignedAdviser
+    ? (await db.select({ name: usersTable.name }).from(usersTable).where(eq(usersTable.id, updated.assignedAdviser)).limit(1))[0]?.name
+    : null;
+  const researcherName = (await db.select({ name: usersTable.name }).from(usersTable).where(eq(usersTable.id, updated.researcherId)).limit(1))[0]?.name;
+
+  res.json({ ...updated, researcherName, adviserName });
 });
 
 router.post("/:id/final-approval", requireAuth, requireRole("staff", "admin"), async (req: AuthRequest, res) => {

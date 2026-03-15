@@ -89,6 +89,7 @@ export const ResearchRequestStatus = {
   pending_payment: "pending_payment",
   payment_verified: "payment_verified",
   under_review: "under_review",
+  pending_defense: "pending_defense",
   for_final_approval: "for_final_approval",
   approved: "approved",
   rejected: "rejected",
@@ -106,6 +107,8 @@ export interface ResearchRequest {
   status: ResearchRequestStatus;
   assignedAdviser?: number;
   adviserName?: string;
+  defenseScheduledAt?: string;
+  defenseGrade?: string;
   createdAt?: string;
 }
 
@@ -141,6 +144,15 @@ export const FinalApprovalRequestDecision = {
 export interface FinalApprovalRequest {
   decision: FinalApprovalRequestDecision;
   remarks?: string;
+}
+
+export interface ScheduleDefenseRequest {
+  scheduleDate: string;
+  message?: string;
+}
+
+export interface SubmitDefenseGradeRequest {
+  grade: string;
 }
 
 export type PaymentPaymentStatus =

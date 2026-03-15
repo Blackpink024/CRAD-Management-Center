@@ -335,6 +335,56 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResearchRequest"
 
+  /research/{id}/schedule-defense:
+    post:
+      operationId: scheduleDefense
+      tags: [research]
+      summary: Staff schedules a final defense for the student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleDefenseRequest"
+      responses:
+        "200":
+          description: Defense scheduled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchRequest"
+
+  /research/{id}/submit-defense-grade:
+    post:
+      operationId: submitDefenseGrade
+      tags: [research]
+      summary: Student submits their final defense grade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitDefenseGradeRequest"
+      responses:
+        "200":
+          description: Defense grade submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchRequest"
+
   /payments:
     get:
       operationId: listPayments
@@ -885,10 +935,15 @@ components:
           type: string
         status:
           type: string
-          enum: [pending_payment, payment_verified, under_review, for_final_approval, approved, rejected]
+          enum: [pending_payment, payment_verified, under_review, pending_defense, for_final_approval, approved, rejected]
         assignedAdviser:
           type: integer
         adviserName:
+          type: string
+        defenseScheduledAt:
+          type: string
+          format: date-time
+        defenseGrade:
           type: string
         createdAt:
           type: string
@@ -953,6 +1008,25 @@ components:
           type: string
       required:
         - decision
+
+    ScheduleDefenseRequest:
+      type: object
+      properties:
+        scheduleDate:
+          type: string
+          format: date-time
+        message:
+          type: string
+      required:
+        - scheduleDate
+
+    SubmitDefenseGradeRequest:
+      type: object
+      properties:
+        grade:
+          type: string
+      required:
+        - grade
 
     Payment:
       type: object

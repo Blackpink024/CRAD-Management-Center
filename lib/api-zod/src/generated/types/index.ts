@@ -42,6 +42,8 @@ export * from "./researchRequest";
 export * from "./researchRequestStatus";
 export * from "./review";
 export * from "./reviewDecision";
+export * from "./scheduleDefenseRequest";
+export * from "./submitDefenseGradeRequest";
 export * from "./successResponse";
 export * from "./updateEventRequest";
 export * from "./updateResearchRequest";

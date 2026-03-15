@@ -45,6 +45,8 @@ import type {
   RepositoryItem,
   ResearchRequest,
   Review,
+  ScheduleDefenseRequest,
+  SubmitDefenseGradeRequest,
   SuccessResponse,
   UpdateEventRequest,
   UpdateResearchRequest,
@@ -1336,6 +1338,181 @@ export const useFinalApproval = <
   TContext
 > => {
   return useMutation(getFinalApprovalMutationOptions(options));
+};
+
+/**
+ * @summary Staff schedules a final defense for the student
+ */
+export const getScheduleDefenseUrl = (id: number) => {
+  return `/api/research/${id}/schedule-defense`;
+};
+
+export const scheduleDefense = async (
+  id: number,
+  scheduleDefenseRequest: ScheduleDefenseRequest,
+  options?: RequestInit,
+): Promise<ResearchRequest> => {
+  return customFetch<ResearchRequest>(getScheduleDefenseUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(scheduleDefenseRequest),
+  });
+};
+
+export const getScheduleDefenseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof scheduleDefense>>,
+    TError,
+    { id: number; data: BodyType<ScheduleDefenseRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof scheduleDefense>>,
+  TError,
+  { id: number; data: BodyType<ScheduleDefenseRequest> },
+  TContext
+> => {
+  const mutationKey = ["scheduleDefense"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof scheduleDefense>>,
+    { id: number; data: BodyType<ScheduleDefenseRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return scheduleDefense(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ScheduleDefenseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof scheduleDefense>>
+>;
+export type ScheduleDefenseMutationBody = BodyType<ScheduleDefenseRequest>;
+export type ScheduleDefenseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Staff schedules a final defense for the student
+ */
+export const useScheduleDefense = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof scheduleDefense>>,
+    TError,
+    { id: number; data: BodyType<ScheduleDefenseRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof scheduleDefense>>,
+  TError,
+  { id: number; data: BodyType<ScheduleDefenseRequest> },
+  TContext
+> => {
+  return useMutation(getScheduleDefenseMutationOptions(options));
+};
+
+/**
+ * @summary Student submits their final defense grade
+ */
+export const getSubmitDefenseGradeUrl = (id: number) => {
+  return `/api/research/${id}/submit-defense-grade`;
+};
+
+export const submitDefenseGrade = async (
+  id: number,
+  submitDefenseGradeRequest: SubmitDefenseGradeRequest,
+  options?: RequestInit,
+): Promise<ResearchRequest> => {
+  return customFetch<ResearchRequest>(getSubmitDefenseGradeUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(submitDefenseGradeRequest),
+  });
+};
+
+export const getSubmitDefenseGradeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitDefenseGrade>>,
+    TError,
+    { id: number; data: BodyType<SubmitDefenseGradeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitDefenseGrade>>,
+  TError,
+  { id: number; data: BodyType<SubmitDefenseGradeRequest> },
+  TContext
+> => {
+  const mutationKey = ["submitDefenseGrade"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitDefenseGrade>>,
+    { id: number; data: BodyType<SubmitDefenseGradeRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return submitDefenseGrade(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitDefenseGradeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitDefenseGrade>>
+>;
+export type SubmitDefenseGradeMutationBody =
+  BodyType<SubmitDefenseGradeRequest>;
+export type SubmitDefenseGradeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Student submits their final defense grade
+ */
+export const useSubmitDefenseGrade = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitDefenseGrade>>,
+    TError,
+    { id: number; data: BodyType<SubmitDefenseGradeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitDefenseGrade>>,
+  TError,
+  { id: number; data: BodyType<SubmitDefenseGradeRequest> },
+  TContext
+> => {
+  return useMutation(getSubmitDefenseGradeMutationOptions(options));
 };
 
 /**

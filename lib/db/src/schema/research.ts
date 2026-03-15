@@ -13,6 +13,8 @@ export const researchRequestsTable = pgTable("research_requests", {
   proposalFile: text("proposal_file"),
   status: text("status").notNull().default("pending_payment"),
   assignedAdviser: integer("assigned_adviser").references(() => usersTable.id),
+  defenseScheduledAt: timestamp("defense_scheduled_at"),
+  defenseGrade: text("defense_grade"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

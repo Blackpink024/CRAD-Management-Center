@@ -54,18 +54,22 @@ router.post("/", requireAuth, requireRole("adviser", "admin"), async (req: AuthR
     decision,
   }).returning();
 
-  await db.update(researchRequestsTable).set({ status: "for_final_approval" }).where(eq(researchRequestsTable.id, researchId));
+  const newStatus = decision === "approved" ? "pending_defense" : "rejected";
+  await db.update(researchRequestsTable).set({ status: newStatus }).where(eq(researchRequestsTable.id, researchId));
 
   const research = await db.select({ researchTitle: researchRequestsTable.researchTitle, researcherId: researchRequestsTable.researcherId, department: researchRequestsTable.department }).from(researchRequestsTable).where(eq(researchRequestsTable.id, researchId)).limit(1);
 
   if (research.length) {
-    const recommendation = decision === "approved" ? "recommended for approval" : "recommended for rejection";
-    await createNotification(research[0].researcherId, `Your research "${research[0].researchTitle}" has been reviewed by your adviser (${recommendation}) and is now pending final approval.`);
+    if (decision === "approved") {
+      await createNotification(research[0].researcherId, `Your research "${research[0].researchTitle}" has been approved by your adviser! Your research is now pending final defense scheduling.`);
 
-    const staffUsers = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "staff"));
-    const adminUsers = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "admin"));
-    for (const u of [...staffUsers, ...adminUsers]) {
-      await createNotification(u.id, `Research "${research[0].researchTitle}" has been reviewed by adviser and is ready for final approval.`);
+      const staffUsers = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "staff"));
+      const adminUsers = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "admin"));
+      for (const u of [...staffUsers, ...adminUsers]) {
+        await createNotification(u.id, `Research "${research[0].researchTitle}" has been approved by adviser and needs a final defense schedule.`);
+      }
+    } else {
+      await createNotification(research[0].researcherId, `Your research "${research[0].researchTitle}" has been rejected by your adviser.`);
     }
   }
 

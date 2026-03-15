@@ -39,7 +39,10 @@ Center for Research and Development Management System — a full-stack academic 
 
 ## Status Flow
 
-`pending_payment` → `payment_verified` → `under_review` → `for_final_approval` → `approved` / `rejected`
+`pending_payment` → `payment_verified` → `under_review` → `pending_defense` → `for_final_approval` → `approved` / `rejected`
+
+- **pending_defense**: Adviser approved the research; staff schedules final defense date, student submits defense grade
+- **for_final_approval**: Student submitted defense grade; staff makes final approve/reject decision
 
 ## Role-Based Dashboards
 
@@ -83,7 +86,7 @@ lib/
 All endpoints under `/api/`:
 - `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`
 - `GET|POST /users`, `GET|PUT|DELETE /users/:id`
-- `GET|POST /research`, `GET|PUT /research/:id`, `POST /research/:id/assign-adviser`, `POST /research/:id/final-approval`
+- `GET|POST /research`, `GET|PUT /research/:id`, `POST /research/:id/assign-adviser`, `POST /research/:id/schedule-defense`, `POST /research/:id/submit-defense-grade`, `POST /research/:id/final-approval`
 - `GET|POST /payments`, `GET /payments/:id`, `POST /payments/:id/verify`
 - `GET|POST /reviews`, `GET /reviews/:id`
 - `GET|POST /events`, `GET|PUT|DELETE /events/:id`, `POST /events/:id/confirm`

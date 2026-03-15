@@ -155,12 +155,15 @@ export const ListResearchRequestsResponseItem = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "pending_defense",
     "for_final_approval",
     "approved",
     "rejected",
   ]),
   assignedAdviser: zod.number().optional(),
   adviserName: zod.string().optional(),
+  defenseScheduledAt: zod.date().optional(),
+  defenseGrade: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 export const ListResearchRequestsResponse = zod.array(
@@ -198,12 +201,15 @@ export const GetResearchRequestResponse = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "pending_defense",
     "for_final_approval",
     "approved",
     "rejected",
   ]),
   assignedAdviser: zod.number().optional(),
   adviserName: zod.string().optional(),
+  defenseScheduledAt: zod.date().optional(),
+  defenseGrade: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
@@ -236,12 +242,15 @@ export const UpdateResearchRequestResponse = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "pending_defense",
     "for_final_approval",
     "approved",
     "rejected",
   ]),
   assignedAdviser: zod.number().optional(),
   adviserName: zod.string().optional(),
+  defenseScheduledAt: zod.date().optional(),
+  defenseGrade: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
@@ -269,12 +278,15 @@ export const AssignAdviserResponse = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "pending_defense",
     "for_final_approval",
     "approved",
     "rejected",
   ]),
   assignedAdviser: zod.number().optional(),
   adviserName: zod.string().optional(),
+  defenseScheduledAt: zod.date().optional(),
+  defenseGrade: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
@@ -303,12 +315,88 @@ export const FinalApprovalResponse = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "pending_defense",
     "for_final_approval",
     "approved",
     "rejected",
   ]),
   assignedAdviser: zod.number().optional(),
   adviserName: zod.string().optional(),
+  defenseScheduledAt: zod.date().optional(),
+  defenseGrade: zod.string().optional(),
+  createdAt: zod.date().optional(),
+});
+
+/**
+ * @summary Staff schedules a final defense for the student
+ */
+export const ScheduleDefenseParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ScheduleDefenseBody = zod.object({
+  scheduleDate: zod.date(),
+  message: zod.string().optional(),
+});
+
+export const ScheduleDefenseResponse = zod.object({
+  id: zod.number(),
+  researcherId: zod.number(),
+  researcherName: zod.string().optional(),
+  researchTitle: zod.string(),
+  department: zod.string(),
+  description: zod.string().optional(),
+  budget: zod.number().optional(),
+  proposalFile: zod.string().optional(),
+  status: zod.enum([
+    "pending_payment",
+    "payment_verified",
+    "under_review",
+    "pending_defense",
+    "for_final_approval",
+    "approved",
+    "rejected",
+  ]),
+  assignedAdviser: zod.number().optional(),
+  adviserName: zod.string().optional(),
+  defenseScheduledAt: zod.date().optional(),
+  defenseGrade: zod.string().optional(),
+  createdAt: zod.date().optional(),
+});
+
+/**
+ * @summary Student submits their final defense grade
+ */
+export const SubmitDefenseGradeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SubmitDefenseGradeBody = zod.object({
+  grade: zod.string(),
+});
+
+export const SubmitDefenseGradeResponse = zod.object({
+  id: zod.number(),
+  researcherId: zod.number(),
+  researcherName: zod.string().optional(),
+  researchTitle: zod.string(),
+  department: zod.string(),
+  description: zod.string().optional(),
+  budget: zod.number().optional(),
+  proposalFile: zod.string().optional(),
+  status: zod.enum([
+    "pending_payment",
+    "payment_verified",
+    "under_review",
+    "pending_defense",
+    "for_final_approval",
+    "approved",
+    "rejected",
+  ]),
+  assignedAdviser: zod.number().optional(),
+  adviserName: zod.string().optional(),
+  defenseScheduledAt: zod.date().optional(),
+  defenseGrade: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 

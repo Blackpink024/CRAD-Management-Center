@@ -19,5 +19,7 @@ export interface ResearchRequest {
   status: ResearchRequestStatus;
   assignedAdviser?: number;
   adviserName?: string;
+  defenseScheduledAt?: Date;
+  defenseGrade?: string;
   createdAt?: Date;
 }

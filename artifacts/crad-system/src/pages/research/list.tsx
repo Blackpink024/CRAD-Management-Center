@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { User, useListResearchRequests, useSubmitPayment, CreatePaymentRequest } from "@workspace/api-client-react";
+import { User, useListResearchRequests, useSubmitPayment, useSubmitDefenseGrade, CreatePaymentRequest } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { format } from "date-fns";
 import { Link } from "wouter";
-import { ChevronRight, Search, Filter, CreditCard } from "lucide-react";
+import { ChevronRight, Search, Filter, CreditCard, GraduationCap } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -19,9 +19,26 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
   const qc = useQueryClient();
 
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [gradeOpen, setGradeOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<{ id: number; title: string } | null>(null);
   const [amount, setAmount] = useState("");
   const [receiptRef, setReceiptRef] = useState("");
+  const [defenseGrade, setDefenseGrade] = useState("");
+
+  const submitDefenseGrade = useSubmitDefenseGrade({
+    mutation: {
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: ["/api/research"] });
+        setGradeOpen(false);
+        setSelectedRequest(null);
+        setDefenseGrade("");
+        toast({ title: "Defense grade submitted. Awaiting staff final approval." });
+      },
+      onError: (error: Error) => {
+        toast({ title: "Grade submission failed", description: error.message || "Please try again.", variant: "destructive" });
+      },
+    },
+  });
 
   const submitPayment = useSubmitPayment({
     mutation: {
@@ -128,6 +145,23 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
                             Submit Payment
                           </Button>
                         )}
+                        {isMyRequests && req.status === "pending_defense" && req.defenseScheduledAt && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="gap-1.5 border-indigo-300 text-indigo-700 hover:bg-indigo-50"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setSelectedRequest({ id: req.id!, title: req.researchTitle! });
+                              setDefenseGrade("");
+                              setGradeOpen(true);
+                            }}
+                          >
+                            <GraduationCap className="h-4 w-4" />
+                            Submit Defense Grade
+                          </Button>
+                        )}
                         {req.adviserName && (
                           <div className="text-sm text-right hidden lg:block">
                             <p className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Adviser</p>
@@ -182,6 +216,42 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
                 disabled={submitPayment.isPending || !amount || Number(amount) < 0}
               >
                 {submitPayment.isPending ? "Submitting..." : "Submit Payment"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={gradeOpen} onOpenChange={setGradeOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle>Submit Defense Grade</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-muted-foreground">Research Title</label>
+              <Input value={selectedRequest?.title ?? ""} disabled className="bg-muted/50" />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Final Defense Grade <span className="text-destructive">*</span></label>
+              <Input
+                placeholder="e.g. 1.25, A, 95, Passed"
+                value={defenseGrade}
+                onChange={(e) => setDefenseGrade(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Enter the grade or rating you received from your final defense panel.</p>
+            </div>
+            <div className="flex gap-2 justify-end pt-2">
+              <Button variant="outline" onClick={() => setGradeOpen(false)}>Cancel</Button>
+              <Button
+                className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                onClick={() => {
+                  if (!selectedRequest || !defenseGrade.trim()) return;
+                  submitDefenseGrade.mutate({ id: selectedRequest.id, data: { grade: defenseGrade.trim() } });
+                }}
+                disabled={submitDefenseGrade.isPending || !defenseGrade.trim()}
+              >
+                {submitDefenseGrade.isPending ? "Submitting..." : "Submit Grade"}
               </Button>
             </div>
           </div>

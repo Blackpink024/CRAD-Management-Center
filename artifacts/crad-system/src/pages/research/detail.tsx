@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Download, Edit, Building, User as UserIcon, Calendar, DollarSign, CheckCircle, MessageSquare, ClipboardCheck, FileText } from "lucide-react";
+import { ArrowLeft, Download, Edit, Building, User as UserIcon, Calendar, DollarSign, CheckCircle, MessageSquare, ClipboardCheck, FileText, GraduationCap, CalendarClock } from "lucide-react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -112,7 +112,7 @@ export default function ResearchDetail({ user }: { user: User }) {
                     </div>
                   )}
 
-                  {['under_review', 'for_final_approval', 'approved'].includes(req.status) && (
+                  {['under_review', 'pending_defense', 'for_final_approval', 'approved'].includes(req.status) && (
                     <div className="relative pl-6 animate-in fade-in slide-in-from-bottom-4">
                       <div className="absolute -left-[21px] top-1 h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center">
                         <CheckCircle className="h-5 w-5 text-purple-600" />
@@ -122,13 +122,31 @@ export default function ResearchDetail({ user }: { user: User }) {
                     </div>
                   )}
 
+                  {['pending_defense', 'for_final_approval', 'approved'].includes(req.status) && (
+                    <div className="relative pl-6 animate-in fade-in slide-in-from-bottom-4">
+                      <div className="absolute -left-[21px] top-1 h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                        <CalendarClock className="h-5 w-5 text-indigo-600" />
+                      </div>
+                      <h4 className="font-semibold text-foreground">Pending Defense</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {req.defenseScheduledAt
+                          ? `Defense scheduled for ${format(new Date(req.defenseScheduledAt), "PPP p")}`
+                          : "Adviser approved — awaiting defense scheduling"}
+                      </p>
+                    </div>
+                  )}
+
                   {['for_final_approval', 'approved'].includes(req.status) && (
                     <div className="relative pl-6 animate-in fade-in slide-in-from-bottom-4">
                       <div className="absolute -left-[21px] top-1 h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center">
-                        <ClipboardCheck className="h-5 w-5 text-amber-600" />
+                        <GraduationCap className="h-5 w-5 text-amber-600" />
                       </div>
-                      <h4 className="font-semibold text-foreground">For Final Approval</h4>
-                      <p className="text-sm text-muted-foreground">Adviser reviewed — awaiting final decision</p>
+                      <h4 className="font-semibold text-foreground">Defense Grade Submitted</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {req.defenseGrade
+                          ? `Grade: ${req.defenseGrade} — awaiting final decision`
+                          : "Awaiting final staff decision"}
+                      </p>
                     </div>
                   )}
 
@@ -145,7 +163,7 @@ export default function ResearchDetail({ user }: { user: User }) {
               </CardContent>
             </Card>
 
-            {req.status === 'for_final_approval' && reviews && reviews.length > 0 && (() => {
+            {['pending_defense', 'for_final_approval'].includes(req.status) && reviews && reviews.length > 0 && (() => {
               const review = reviews[reviews.length - 1];
               const isApproved = review.decision === "approved";
               return (
