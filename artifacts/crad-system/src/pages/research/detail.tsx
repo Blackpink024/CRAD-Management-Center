@@ -136,7 +136,7 @@ export default function ResearchDetail({ user }: { user: User }) {
                     </div>
                   )}
 
-                  {['for_final_approval', 'approved'].includes(req.status) && (
+                  {['for_final_approval', 'approved', 'rejected'].includes(req.status) && (
                     <div className="relative pl-6 animate-in fade-in slide-in-from-bottom-4">
                       <div className="absolute -left-[21px] top-1 h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center">
                         <GraduationCap className="h-5 w-5 text-amber-600" />
