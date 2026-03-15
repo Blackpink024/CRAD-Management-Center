@@ -1,6 +1,6 @@
 import { User, useGetResearchRequest, useUpdateResearchRequest, getGetResearchRequestQueryKey, useListReviews } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout/Layout";
-import { useParams, useLocation } from "wouter";
+import { Link, useParams, useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
