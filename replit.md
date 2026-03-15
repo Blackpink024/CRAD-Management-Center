@@ -34,19 +34,19 @@ Center for Research and Development Management System — a full-stack academic 
 1. **Research Clearance** — Students submit proposals with title, department, description, budget, and file upload
 2. **Payment Management** — Students upload payment receipts; Staff verifies payments
 3. **Adviser Assignment** — Staff assigns advisers after payment verification; status changes to "Under Review"
-4. **Review & Approval** — Advisers download proposals, add feedback, approve or reject
+4. **Review & Approval** — Advisers review and recommend; Staff/Admin make final approval decision
 5. **Events & Announcements** — Staff creates events/announcements; all users receive notifications
 
 ## Status Flow
 
-`pending_payment` → `payment_verified` → `under_review` → `approved` / `rejected`
+`pending_payment` → `payment_verified` → `under_review` → `for_final_approval` → `approved` / `rejected`
 
 ## Role-Based Dashboards
 
 - **Student**: Submit Research, My Requests, Status Tracking, Notifications
 - **Adviser**: Assigned Reviews, Review Management, Notifications
-- **Staff**: Payment Verification, Assign Adviser, Announcements, Repository
-- **Admin**: Full access — Users, All Requests, Payments, Reports, Audit Logs
+- **Staff**: Payment Verification, Assign Adviser, Final Approval, Announcements, Repository
+- **Admin**: Full access — Users, All Requests, Payments, Final Approval, Reports, Audit Logs
 
 ## Structure
 
@@ -83,7 +83,7 @@ lib/
 All endpoints under `/api/`:
 - `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`
 - `GET|POST /users`, `GET|PUT|DELETE /users/:id`
-- `GET|POST /research`, `GET|PUT /research/:id`, `POST /research/:id/assign-adviser`
+- `GET|POST /research`, `GET|PUT /research/:id`, `POST /research/:id/assign-adviser`, `POST /research/:id/final-approval`
 - `GET|POST /payments`, `GET /payments/:id`, `POST /payments/:id/verify`
 - `GET|POST /reviews`, `GET /reviews/:id`
 - `GET|POST /events`, `GET|PUT|DELETE /events/:id`, `POST /events/:id/confirm`

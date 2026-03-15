@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, researchRequestsTable, usersTable } from "@workspace/db";
+import { db, researchRequestsTable, usersTable, researchRepositoryTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth.js";
 import type { AuthRequest } from "../lib/auth.js";
@@ -174,6 +174,58 @@ router.post("/:id/assign-adviser", requireAuth, requireRole("staff", "admin"), a
     researcherName: researcher[0]?.name,
     adviserName: adviser[0]?.name,
   });
+});
+
+router.post("/:id/final-approval", requireAuth, requireRole("staff", "admin"), async (req: AuthRequest, res) => {
+  const id = parseInt(req.params.id);
+  const { decision, remarks } = req.body;
+  const user = req.user!;
+
+  if (!decision || !["approved", "rejected"].includes(decision)) {
+    res.status(400).json({ error: "Bad Request", message: "decision must be 'approved' or 'rejected'" });
+    return;
+  }
+
+  const existing = await db.select().from(researchRequestsTable).where(eq(researchRequestsTable.id, id)).limit(1);
+  if (!existing.length) {
+    res.status(404).json({ error: "Not Found", message: "Research request not found" });
+    return;
+  }
+
+  if (existing[0].status !== "for_final_approval") {
+    res.status(400).json({ error: "Bad Request", message: "Research is not in 'for_final_approval' status" });
+    return;
+  }
+
+  const [updated] = await db.update(researchRequestsTable).set({
+    status: decision,
+  }).where(eq(researchRequestsTable.id, id)).returning();
+
+  const research = await db.select({ researchTitle: researchRequestsTable.researchTitle, researcherId: researchRequestsTable.researcherId, department: researchRequestsTable.department }).from(researchRequestsTable).where(eq(researchRequestsTable.id, id)).limit(1);
+
+  if (research.length) {
+    if (decision === "approved") {
+      const researcher = await db.select({ name: usersTable.name }).from(usersTable).where(eq(usersTable.id, research[0].researcherId)).limit(1);
+      await db.insert(researchRepositoryTable).values({
+        researchTitle: research[0].researchTitle,
+        researcher: researcher[0]?.name || "Unknown",
+        department: research[0].department || "Unknown",
+        researchId: id,
+      });
+      await createNotification(research[0].researcherId, `Your research "${research[0].researchTitle}" has been APPROVED after final defense! It has been added to the repository.${remarks ? ` Remarks: ${remarks}` : ""}`);
+    } else {
+      await createNotification(research[0].researcherId, `Your research "${research[0].researchTitle}" has been REJECTED after final defense review.${remarks ? ` Remarks: ${remarks}` : " No additional remarks."}`);
+    }
+  }
+
+  await createAuditLog(user.id, `Final ${decision} for research ${id}${remarks ? `: ${remarks}` : ""}`);
+
+  const adviserName = updated.assignedAdviser
+    ? (await db.select({ name: usersTable.name }).from(usersTable).where(eq(usersTable.id, updated.assignedAdviser)).limit(1))[0]?.name
+    : null;
+  const researcherName = (await db.select({ name: usersTable.name }).from(usersTable).where(eq(usersTable.id, updated.researcherId)).limit(1))[0]?.name;
+
+  res.json({ ...updated, researcherName, adviserName });
 });
 
 export default router;

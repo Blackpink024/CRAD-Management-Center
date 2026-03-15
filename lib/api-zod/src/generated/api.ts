@@ -155,6 +155,7 @@ export const ListResearchRequestsResponseItem = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "for_final_approval",
     "approved",
     "rejected",
   ]),
@@ -197,6 +198,7 @@ export const GetResearchRequestResponse = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "for_final_approval",
     "approved",
     "rejected",
   ]),
@@ -234,6 +236,7 @@ export const UpdateResearchRequestResponse = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "for_final_approval",
     "approved",
     "rejected",
   ]),
@@ -266,6 +269,41 @@ export const AssignAdviserResponse = zod.object({
     "pending_payment",
     "payment_verified",
     "under_review",
+    "for_final_approval",
+    "approved",
+    "rejected",
+  ]),
+  assignedAdviser: zod.number().optional(),
+  adviserName: zod.string().optional(),
+  createdAt: zod.date().optional(),
+});
+
+/**
+ * @summary Staff/admin final approval decision after defense
+ */
+export const FinalApprovalParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const FinalApprovalBody = zod.object({
+  decision: zod.enum(["approved", "rejected"]),
+  remarks: zod.string().optional(),
+});
+
+export const FinalApprovalResponse = zod.object({
+  id: zod.number(),
+  researcherId: zod.number(),
+  researcherName: zod.string().optional(),
+  researchTitle: zod.string(),
+  department: zod.string(),
+  description: zod.string().optional(),
+  budget: zod.number().optional(),
+  proposalFile: zod.string().optional(),
+  status: zod.enum([
+    "pending_payment",
+    "payment_verified",
+    "under_review",
+    "for_final_approval",
     "approved",
     "rejected",
   ]),

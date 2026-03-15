@@ -89,6 +89,7 @@ export const ResearchRequestStatus = {
   pending_payment: "pending_payment",
   payment_verified: "payment_verified",
   under_review: "under_review",
+  for_final_approval: "for_final_approval",
   approved: "approved",
   rejected: "rejected",
 } as const;
@@ -127,6 +128,19 @@ export interface UpdateResearchRequest {
 
 export interface AssignAdviserRequest {
   adviserId: number;
+}
+
+export type FinalApprovalRequestDecision =
+  (typeof FinalApprovalRequestDecision)[keyof typeof FinalApprovalRequestDecision];
+
+export const FinalApprovalRequestDecision = {
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface FinalApprovalRequest {
+  decision: FinalApprovalRequestDecision;
+  remarks?: string;
 }
 
 export type PaymentPaymentStatus =

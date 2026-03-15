@@ -29,6 +29,7 @@ import type {
   CreateUserRequest,
   ErrorResponse,
   Event,
+  FinalApprovalRequest,
   HealthStatus,
   ListAuditLogsParams,
   ListEventsParams,
@@ -1248,6 +1249,93 @@ export const useAssignAdviser = <
   TContext
 > => {
   return useMutation(getAssignAdviserMutationOptions(options));
+};
+
+/**
+ * @summary Staff/admin final approval decision after defense
+ */
+export const getFinalApprovalUrl = (id: number) => {
+  return `/api/research/${id}/final-approval`;
+};
+
+export const finalApproval = async (
+  id: number,
+  finalApprovalRequest: FinalApprovalRequest,
+  options?: RequestInit,
+): Promise<ResearchRequest> => {
+  return customFetch<ResearchRequest>(getFinalApprovalUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(finalApprovalRequest),
+  });
+};
+
+export const getFinalApprovalMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof finalApproval>>,
+    TError,
+    { id: number; data: BodyType<FinalApprovalRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof finalApproval>>,
+  TError,
+  { id: number; data: BodyType<FinalApprovalRequest> },
+  TContext
+> => {
+  const mutationKey = ["finalApproval"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof finalApproval>>,
+    { id: number; data: BodyType<FinalApprovalRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return finalApproval(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FinalApprovalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof finalApproval>>
+>;
+export type FinalApprovalMutationBody = BodyType<FinalApprovalRequest>;
+export type FinalApprovalMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Staff/admin final approval decision after defense
+ */
+export const useFinalApproval = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof finalApproval>>,
+    TError,
+    { id: number; data: BodyType<FinalApprovalRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof finalApproval>>,
+  TError,
+  { id: number; data: BodyType<FinalApprovalRequest> },
+  TContext
+> => {
+  return useMutation(getFinalApprovalMutationOptions(options));
 };
 
 /**

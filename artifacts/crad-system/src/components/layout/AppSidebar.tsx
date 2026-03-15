@@ -11,7 +11,8 @@ import {
   Library, 
   BarChart3, 
   ShieldCheck,
-  CheckSquare
+  CheckSquare,
+  ClipboardCheck
 } from "lucide-react";
 import {
   Sidebar,
@@ -57,6 +58,7 @@ export function AppSidebar({ user }: { user: User }) {
           { title: "All Requests", url: "/research/requests", icon: BookOpen },
           { title: "Verify Payments", url: "/payments", icon: CreditCard },
           { title: "Assign Advisers", url: "/assign-adviser", icon: Users },
+          { title: "Final Approval", url: "/research/final-approval", icon: ClipboardCheck },
           { title: "Announcements", url: "/announcements", icon: Bell },
           { title: "Repository", url: "/repository", icon: Library },
           { title: "Events", url: "/events", icon: Calendar },
@@ -67,6 +69,7 @@ export function AppSidebar({ user }: { user: User }) {
           { title: "All Requests", url: "/research/requests", icon: BookOpen },
           { title: "Payments", url: "/payments", icon: CreditCard },
           { title: "Assign Advisers", url: "/assign-adviser", icon: Users },
+          { title: "Final Approval", url: "/research/final-approval", icon: ClipboardCheck },
           { title: "Announcements", url: "/announcements", icon: Bell },
           { title: "Repository", url: "/repository", icon: Library },
           { title: "Events", url: "/events", icon: Calendar },

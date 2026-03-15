@@ -13,6 +13,7 @@ export const ResearchRequestStatus = {
   pending_payment: "pending_payment",
   payment_verified: "payment_verified",
   under_review: "under_review",
+  for_final_approval: "for_final_approval",
   approved: "approved",
   rejected: "rejected",
 } as const;

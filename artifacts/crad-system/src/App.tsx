@@ -20,6 +20,7 @@ import Reports from "./pages/admin/reports";
 import Announcements from "./pages/announcements";
 import NotificationsPage from "./pages/notifications";
 import AuditLogs from "./pages/audit-logs";
+import FinalApproval from "./pages/research/final-approval";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -72,6 +73,11 @@ function Router() {
       {/* Assignment */}
       <Route path="/assign-adviser">
         <ProtectedRoute component={AssignAdviserPage} allowedRoles={['staff', 'admin']} />
+      </Route>
+
+      {/* Final Approval */}
+      <Route path="/research/final-approval">
+        <ProtectedRoute component={FinalApproval} allowedRoles={['staff', 'admin']} />
       </Route>
 
       {/* General Institutional Feeds */}

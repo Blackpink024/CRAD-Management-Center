@@ -20,6 +20,8 @@ export * from "./createUserRequest";
 export * from "./createUserRequestRole";
 export * from "./errorResponse";
 export * from "./event";
+export * from "./finalApprovalRequest";
+export * from "./finalApprovalRequestDecision";
 export * from "./healthStatus";
 export * from "./listAuditLogsParams";
 export * from "./listEventsParams";

@@ -310,6 +310,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResearchRequest"
 
+  /research/{id}/final-approval:
+    post:
+      operationId: finalApproval
+      tags: [research]
+      summary: Staff/admin final approval decision after defense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinalApprovalRequest"
+      responses:
+        "200":
+          description: Final approval decision applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchRequest"
+
   /payments:
     get:
       operationId: listPayments
@@ -860,7 +885,7 @@ components:
           type: string
         status:
           type: string
-          enum: [pending_payment, payment_verified, under_review, approved, rejected]
+          enum: [pending_payment, payment_verified, under_review, for_final_approval, approved, rejected]
         assignedAdviser:
           type: integer
         adviserName:
@@ -917,6 +942,17 @@ components:
           type: integer
       required:
         - adviserId
+
+    FinalApprovalRequest:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum: [approved, rejected]
+        remarks:
+          type: string
+      required:
+        - decision
 
     Payment:
       type: object

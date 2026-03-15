@@ -4,7 +4,6 @@ import { eq } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth.js";
 import type { AuthRequest } from "../lib/auth.js";
 import { createNotification, createAuditLog } from "../lib/notifications.js";
-import { researchRepositoryTable } from "@workspace/db";
 
 const router = Router();
 
@@ -55,25 +54,18 @@ router.post("/", requireAuth, requireRole("adviser", "admin"), async (req: AuthR
     decision,
   }).returning();
 
-  const newStatus = decision === "approved" ? "approved" : "rejected";
-  await db.update(researchRequestsTable).set({ status: newStatus }).where(eq(researchRequestsTable.id, researchId));
+  await db.update(researchRequestsTable).set({ status: "for_final_approval" }).where(eq(researchRequestsTable.id, researchId));
 
   const research = await db.select({ researchTitle: researchRequestsTable.researchTitle, researcherId: researchRequestsTable.researcherId, department: researchRequestsTable.department }).from(researchRequestsTable).where(eq(researchRequestsTable.id, researchId)).limit(1);
 
   if (research.length) {
-    const msg = decision === "approved"
-      ? `Your research "${research[0].researchTitle}" has been APPROVED! It has been added to the repository.`
-      : `Your research "${research[0].researchTitle}" has been REJECTED. Feedback: ${feedback || "No additional feedback."}`;
-    await createNotification(research[0].researcherId, msg);
+    const recommendation = decision === "approved" ? "recommended for approval" : "recommended for rejection";
+    await createNotification(research[0].researcherId, `Your research "${research[0].researchTitle}" has been reviewed by your adviser (${recommendation}) and is now pending final approval.`);
 
-    if (decision === "approved") {
-      const researcher = await db.select({ name: usersTable.name }).from(usersTable).where(eq(usersTable.id, research[0].researcherId)).limit(1);
-      await db.insert(researchRepositoryTable).values({
-        researchTitle: research[0].researchTitle,
-        researcher: researcher[0]?.name || "Unknown",
-        department: research[0].department || "Unknown",
-        researchId,
-      });
+    const staffUsers = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "staff"));
+    const adminUsers = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "admin"));
+    for (const u of [...staffUsers, ...adminUsers]) {
+      await createNotification(u.id, `Research "${research[0].researchTitle}" has been reviewed by adviser and is ready for final approval.`);
     }
   }
 
