@@ -109,6 +109,7 @@ export interface ResearchRequest {
   adviserName?: string;
   defenseScheduledAt?: string;
   defenseGrade?: string;
+  defenseProofFile?: string;
   createdAt?: string;
 }
 
@@ -153,6 +154,7 @@ export interface ScheduleDefenseRequest {
 
 export interface SubmitDefenseGradeRequest {
   grade: string;
+  proofFile: string;
 }
 
 export type PaymentPaymentStatus =

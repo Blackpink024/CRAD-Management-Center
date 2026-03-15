@@ -8,4 +8,5 @@
 
 export interface SubmitDefenseGradeRequest {
   grade: string;
+  proofFile: string;
 }

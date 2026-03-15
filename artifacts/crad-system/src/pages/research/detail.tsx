@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Download, Edit, Building, User as UserIcon, Calendar, DollarSign, CheckCircle, MessageSquare, ClipboardCheck, FileText, GraduationCap, CalendarClock } from "lucide-react";
+import { ArrowLeft, Download, Edit, Building, User as UserIcon, Calendar, DollarSign, CheckCircle, MessageSquare, ClipboardCheck, FileText, GraduationCap, CalendarClock, ExternalLink } from "lucide-react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -147,6 +147,17 @@ export default function ResearchDetail({ user }: { user: User }) {
                           ? `Grade: ${req.defenseGrade} — awaiting final decision`
                           : "Awaiting final staff decision"}
                       </p>
+                      {req.defenseProofFile && (
+                        <a
+                          href={req.defenseProofFile}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 mt-1 text-sm text-amber-700 hover:text-amber-900 underline underline-offset-2"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          View Proof Document
+                        </a>
+                      )}
                     </div>
                   )}
 

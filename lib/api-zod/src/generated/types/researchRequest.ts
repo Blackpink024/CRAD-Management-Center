@@ -21,5 +21,6 @@ export interface ResearchRequest {
   adviserName?: string;
   defenseScheduledAt?: Date;
   defenseGrade?: string;
+  defenseProofFile?: string;
   createdAt?: Date;
 }

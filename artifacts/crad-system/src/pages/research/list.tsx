@@ -24,6 +24,7 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
   const [amount, setAmount] = useState("");
   const [receiptRef, setReceiptRef] = useState("");
   const [defenseGrade, setDefenseGrade] = useState("");
+  const [defenseProofFile, setDefenseProofFile] = useState("");
 
   const submitDefenseGrade = useSubmitDefenseGrade({
     mutation: {
@@ -32,6 +33,7 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
         setGradeOpen(false);
         setSelectedRequest(null);
         setDefenseGrade("");
+        setDefenseProofFile("");
         toast({ title: "Defense grade submitted. Awaiting staff final approval." });
       },
       onError: (error: Error) => {
@@ -155,6 +157,7 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
                               e.stopPropagation();
                               setSelectedRequest({ id: req.id!, title: req.researchTitle! });
                               setDefenseGrade("");
+                              setDefenseProofFile("");
                               setGradeOpen(true);
                             }}
                           >
@@ -241,15 +244,24 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
               />
               <p className="text-xs text-muted-foreground">Enter the grade or rating you received from your final defense panel.</p>
             </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Proof Document URL <span className="text-destructive">*</span></label>
+              <Input
+                placeholder="e.g. https://drive.google.com/file/d/..."
+                value={defenseProofFile}
+                onChange={(e) => setDefenseProofFile(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Provide a link to your grade sheet, panel certification, or any official defense document.</p>
+            </div>
             <div className="flex gap-2 justify-end pt-2">
               <Button variant="outline" onClick={() => setGradeOpen(false)}>Cancel</Button>
               <Button
                 className="bg-indigo-600 hover:bg-indigo-700 text-white"
                 onClick={() => {
-                  if (!selectedRequest || !defenseGrade.trim()) return;
-                  submitDefenseGrade.mutate({ id: selectedRequest.id, data: { grade: defenseGrade.trim() } });
+                  if (!selectedRequest || !defenseGrade.trim() || !defenseProofFile.trim()) return;
+                  submitDefenseGrade.mutate({ id: selectedRequest.id, data: { grade: defenseGrade.trim(), proofFile: defenseProofFile.trim() } });
                 }}
-                disabled={submitDefenseGrade.isPending || !defenseGrade.trim()}
+                disabled={submitDefenseGrade.isPending || !defenseGrade.trim() || !defenseProofFile.trim()}
               >
                 {submitDefenseGrade.isPending ? "Submitting..." : "Submit Grade"}
               </Button>

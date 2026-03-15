@@ -24,6 +24,7 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
       assignedAdviser: researchRequestsTable.assignedAdviser,
       defenseScheduledAt: researchRequestsTable.defenseScheduledAt,
       defenseGrade: researchRequestsTable.defenseGrade,
+      defenseProofFile: researchRequestsTable.defenseProofFile,
       createdAt: researchRequestsTable.createdAt,
       researcherName: usersTable.name,
     })
@@ -102,6 +103,7 @@ router.get("/:id", requireAuth, async (req: AuthRequest, res) => {
       assignedAdviser: researchRequestsTable.assignedAdviser,
       defenseScheduledAt: researchRequestsTable.defenseScheduledAt,
       defenseGrade: researchRequestsTable.defenseGrade,
+      defenseProofFile: researchRequestsTable.defenseProofFile,
       createdAt: researchRequestsTable.createdAt,
       researcherName: usersTable.name,
     })
@@ -225,11 +227,16 @@ router.post("/:id/schedule-defense", requireAuth, requireRole("staff", "admin"),
 
 router.post("/:id/submit-defense-grade", requireAuth, requireRole("student", "admin"), async (req: AuthRequest, res) => {
   const id = parseInt(req.params.id);
-  const { grade } = req.body;
+  const { grade, proofFile } = req.body;
   const user = req.user!;
 
   if (!grade) {
     res.status(400).json({ error: "Bad Request", message: "grade is required" });
+    return;
+  }
+
+  if (!proofFile) {
+    res.status(400).json({ error: "Bad Request", message: "proofFile is required" });
     return;
   }
 
@@ -256,6 +263,7 @@ router.post("/:id/submit-defense-grade", requireAuth, requireRole("student", "ad
 
   const [updated] = await db.update(researchRequestsTable).set({
     defenseGrade: grade,
+    defenseProofFile: proofFile,
     status: "for_final_approval",
   }).where(eq(researchRequestsTable.id, id)).returning();
 

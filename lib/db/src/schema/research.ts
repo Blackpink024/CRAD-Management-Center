@@ -15,6 +15,7 @@ export const researchRequestsTable = pgTable("research_requests", {
   assignedAdviser: integer("assigned_adviser").references(() => usersTable.id),
   defenseScheduledAt: timestamp("defense_scheduled_at"),
   defenseGrade: text("defense_grade"),
+  defenseProofFile: text("defense_proof_file"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

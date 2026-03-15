@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ClipboardCheck, Check, X, ChevronDown, ChevronUp, MessageSquare, User as UserIcon, Building, CalendarClock, GraduationCap } from "lucide-react";
+import { ClipboardCheck, Check, X, ChevronDown, ChevronUp, MessageSquare, User as UserIcon, Building, CalendarClock, GraduationCap, ExternalLink } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
@@ -266,6 +266,17 @@ export default function FinalApproval({ user }: { user: User }) {
                                 <span className="text-sm font-semibold text-indigo-800">Defense Grade Submitted</span>
                               </div>
                               <p className="text-lg font-bold text-indigo-900">{req.defenseGrade}</p>
+                              {req.defenseProofFile && (
+                                <a
+                                  href={req.defenseProofFile}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 mt-2 text-sm text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                  View Proof Document
+                                </a>
+                              )}
                             </div>
                           )}
 

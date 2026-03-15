@@ -164,6 +164,7 @@ export const ListResearchRequestsResponseItem = zod.object({
   adviserName: zod.string().optional(),
   defenseScheduledAt: zod.date().optional(),
   defenseGrade: zod.string().optional(),
+  defenseProofFile: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 export const ListResearchRequestsResponse = zod.array(
@@ -210,6 +211,7 @@ export const GetResearchRequestResponse = zod.object({
   adviserName: zod.string().optional(),
   defenseScheduledAt: zod.date().optional(),
   defenseGrade: zod.string().optional(),
+  defenseProofFile: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
@@ -251,6 +253,7 @@ export const UpdateResearchRequestResponse = zod.object({
   adviserName: zod.string().optional(),
   defenseScheduledAt: zod.date().optional(),
   defenseGrade: zod.string().optional(),
+  defenseProofFile: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
@@ -287,6 +290,7 @@ export const AssignAdviserResponse = zod.object({
   adviserName: zod.string().optional(),
   defenseScheduledAt: zod.date().optional(),
   defenseGrade: zod.string().optional(),
+  defenseProofFile: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
@@ -324,6 +328,7 @@ export const FinalApprovalResponse = zod.object({
   adviserName: zod.string().optional(),
   defenseScheduledAt: zod.date().optional(),
   defenseGrade: zod.string().optional(),
+  defenseProofFile: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
@@ -361,6 +366,7 @@ export const ScheduleDefenseResponse = zod.object({
   adviserName: zod.string().optional(),
   defenseScheduledAt: zod.date().optional(),
   defenseGrade: zod.string().optional(),
+  defenseProofFile: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
@@ -373,6 +379,7 @@ export const SubmitDefenseGradeParams = zod.object({
 
 export const SubmitDefenseGradeBody = zod.object({
   grade: zod.string(),
+  proofFile: zod.string(),
 });
 
 export const SubmitDefenseGradeResponse = zod.object({
@@ -397,6 +404,7 @@ export const SubmitDefenseGradeResponse = zod.object({
   adviserName: zod.string().optional(),
   defenseScheduledAt: zod.date().optional(),
   defenseGrade: zod.string().optional(),
+  defenseProofFile: zod.string().optional(),
   createdAt: zod.date().optional(),
 });
 
