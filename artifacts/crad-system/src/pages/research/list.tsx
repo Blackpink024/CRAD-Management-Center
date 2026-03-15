@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { User, useListResearchRequests, useSubmitPayment } from "@workspace/api-client-react";
+import { User, useListResearchRequests, useSubmitPayment, CreatePaymentRequest } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,13 +42,12 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
 
   const handleSubmitPayment = () => {
     if (!selectedRequest || !amount || Number(amount) < 0) return;
-    submitPayment.mutate({
-      data: {
-        researchId: selectedRequest.id,
-        amount: Number(amount),
-        receiptFile: receiptRef || undefined,
-      },
-    });
+    const payload: CreatePaymentRequest = {
+      researchId: selectedRequest.id,
+      amount: Number(amount),
+      receiptFile: receiptRef || undefined,
+    };
+    submitPayment.mutate({ data: payload });
   };
 
   return (
