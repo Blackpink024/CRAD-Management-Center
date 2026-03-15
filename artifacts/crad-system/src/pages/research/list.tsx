@@ -33,9 +33,8 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
         setReceiptRef("");
         toast({ title: "Payment submitted successfully. Awaiting staff verification." });
       },
-      onError: (error: any) => {
-        const message = error?.response?.data?.message || error?.message || "Failed to submit payment. Please try again.";
-        toast({ title: "Payment submission failed", description: message, variant: "destructive" });
+      onError: (error: Error) => {
+        toast({ title: "Payment submission failed", description: error.message || "Please try again.", variant: "destructive" });
       },
     },
   });
