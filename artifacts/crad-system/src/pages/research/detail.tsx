@@ -102,7 +102,7 @@ export default function ResearchDetail({ user }: { user: User }) {
                     <p className="text-sm text-muted-foreground">{format(new Date(req.createdAt!), "PPP p")}</p>
                   </div>
                   
-                  {['payment_verified', 'under_review', 'for_final_approval', 'approved'].includes(req.status) && (
+                  {['payment_verified', 'under_review', 'pending_defense', 'for_final_approval', 'approved'].includes(req.status) && (
                     <div className="relative pl-6 animate-in fade-in slide-in-from-bottom-4">
                       <div className="absolute -left-[21px] top-1 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
                         <CheckCircle className="h-5 w-5 text-blue-600" />
