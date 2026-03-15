@@ -151,7 +151,7 @@ export default function ResearchDetail({ user }: { user: User }) {
                 </div>
                 <div className="p-4 flex flex-col gap-1">
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1"><DollarSign className="h-3 w-3"/> Budget</span>
-                  <span className="font-medium text-primary">${req.budget?.toFixed(2)}</span>
+                  <span className="font-medium text-primary">${Number(req.budget ?? 0).toFixed(2)}</span>
                 </div>
                 <div className="p-4 flex flex-col gap-1">
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1"><Calendar className="h-3 w-3"/> Created Date</span>

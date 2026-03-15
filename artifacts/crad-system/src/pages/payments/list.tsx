@@ -48,7 +48,7 @@ export default function PaymentsList({ user }: { user: User }) {
                       </div>
                       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
                         <span className="flex items-center gap-1 font-medium text-foreground">
-                          <span className="text-primary font-bold text-base">${payment.amount?.toFixed(2)}</span>
+                          <span className="text-primary font-bold text-base">${Number(payment.amount ?? 0).toFixed(2)}</span>
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
