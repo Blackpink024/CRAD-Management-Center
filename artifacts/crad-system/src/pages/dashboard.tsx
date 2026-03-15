@@ -95,7 +95,7 @@ export default function Dashboard({ user }: { user: User }) {
             <Card className="bg-primary text-primary-foreground border-none">
               <CardContent className="p-8">
                 <h2 className="text-2xl font-display font-bold mb-2">Assigned Proposals</h2>
-                <p className="opacity-90 mb-6">You have {assignedRequests?.length || 0} proposals awaiting your review.</p>
+                <p className="opacity-90 mb-6">You have {(assignedRequests ?? []).filter(r => r.status === 'under_review').length} proposals awaiting your review.</p>
                 <Button variant="secondary" asChild className="hover-elevate active-elevate-2 font-semibold">
                   <Link href="/adviser/reviews">View Assignments</Link>
                 </Button>
