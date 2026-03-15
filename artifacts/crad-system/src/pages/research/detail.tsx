@@ -1,11 +1,11 @@
-import { User, useGetResearchRequest, useUpdateResearchRequest, getGetResearchRequestQueryKey } from "@workspace/api-client-react";
+import { User, useGetResearchRequest, useUpdateResearchRequest, getGetResearchRequestQueryKey, useListReviews } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout/Layout";
 import { useParams, useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Download, Edit, Building, User as UserIcon, Calendar, DollarSign, CheckCircle } from "lucide-react";
+import { ArrowLeft, Download, Edit, Building, User as UserIcon, Calendar, DollarSign, CheckCircle, MessageSquare, ClipboardCheck } from "lucide-react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -17,6 +17,7 @@ export default function ResearchDetail({ user }: { user: User }) {
   const { toast } = useToast();
   
   const { data: req, isLoading } = useGetResearchRequest(Number(id));
+  const { data: reviews } = useListReviews({ research_id: Number(id) });
   
   const updateStatusMutation = useUpdateResearchRequest({
     mutation: {
@@ -101,7 +102,7 @@ export default function ResearchDetail({ user }: { user: User }) {
                     <p className="text-sm text-muted-foreground">{format(new Date(req.createdAt!), "PPP p")}</p>
                   </div>
                   
-                  {['payment_verified', 'under_review', 'approved'].includes(req.status) && (
+                  {['payment_verified', 'under_review', 'for_final_approval', 'approved'].includes(req.status) && (
                     <div className="relative pl-6 animate-in fade-in slide-in-from-bottom-4">
                       <div className="absolute -left-[21px] top-1 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
                         <CheckCircle className="h-5 w-5 text-blue-600" />
@@ -111,13 +112,23 @@ export default function ResearchDetail({ user }: { user: User }) {
                     </div>
                   )}
 
-                  {['under_review', 'approved'].includes(req.status) && (
+                  {['under_review', 'for_final_approval', 'approved'].includes(req.status) && (
                     <div className="relative pl-6 animate-in fade-in slide-in-from-bottom-4">
                       <div className="absolute -left-[21px] top-1 h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center">
                         <CheckCircle className="h-5 w-5 text-purple-600" />
                       </div>
                       <h4 className="font-semibold text-foreground">Under Review</h4>
                       <p className="text-sm text-muted-foreground">Adviser assigned and reviewing</p>
+                    </div>
+                  )}
+
+                  {['for_final_approval', 'approved'].includes(req.status) && (
+                    <div className="relative pl-6 animate-in fade-in slide-in-from-bottom-4">
+                      <div className="absolute -left-[21px] top-1 h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center">
+                        <ClipboardCheck className="h-5 w-5 text-amber-600" />
+                      </div>
+                      <h4 className="font-semibold text-foreground">For Final Approval</h4>
+                      <p className="text-sm text-muted-foreground">Adviser reviewed — awaiting final decision</p>
                     </div>
                   )}
 
@@ -133,6 +144,38 @@ export default function ResearchDetail({ user }: { user: User }) {
                 </div>
               </CardContent>
             </Card>
+
+            {req.status === 'for_final_approval' && reviews && reviews.length > 0 && (() => {
+              const review = reviews[reviews.length - 1];
+              const isApproved = review.decision === "approved";
+              return (
+                <Card className="border-amber-200 shadow-md bg-amber-50/30">
+                  <CardHeader className="bg-amber-50/50 border-b border-amber-200 pb-4">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <MessageSquare className="h-5 w-5 text-amber-600" />
+                      Adviser Recommendation
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-6 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-muted-foreground">Decision:</span>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${isApproved ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                        {isApproved ? "Recommends Approval" : "Recommends Rejection"}
+                      </span>
+                    </div>
+                    {review.adviserName && (
+                      <p className="text-sm text-muted-foreground">Reviewed by <span className="font-medium text-foreground">{review.adviserName}</span></p>
+                    )}
+                    {review.feedback && (
+                      <div className="bg-white rounded-lg p-4 border border-amber-100">
+                        <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-1">Feedback</p>
+                        <p className="text-sm text-foreground leading-relaxed">{review.feedback}</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })()}
           </div>
 
           <div className="space-y-6">
