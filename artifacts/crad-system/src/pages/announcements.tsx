@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Layout } from "@/components/layout/Layout";
-import { useListAnnouncements, useCreateAnnouncement, useDeleteAnnouncement, useGetCurrentUser } from "@workspace/api-client-react";
+import { useListAnnouncements, useCreateAnnouncement, useDeleteAnnouncement, User } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,8 +12,7 @@ import { Megaphone, Plus, Trash2, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
-export default function Announcements() {
-  const { data: user } = useGetCurrentUser({ query: { retry: false } });
+export default function Announcements({ user }: { user: User }) {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -53,7 +52,7 @@ export default function Announcements() {
   };
 
   return (
-    <Layout>
+    <Layout user={user}>
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -165,5 +164,6 @@ export default function Announcements() {
         )}
       </div>
     </Layout>
+
   );
 }

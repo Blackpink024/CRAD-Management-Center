@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useListAuditLogs } from "@workspace/api-client-react";
+import { useListAuditLogs, User } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Shield, Search } from "lucide-react";
 import { format } from "date-fns";
 
-export default function AuditLogs() {
+export default function AuditLogs({ user }: { user: User }) {
   const [search, setSearch] = useState("");
 
   const { data: logs = [], isLoading } = useListAuditLogs({
@@ -22,7 +22,7 @@ export default function AuditLogs() {
   });
 
   return (
-    <Layout>
+    <Layout user={user}>
       <div className="p-6 space-y-6">
         <div className="flex items-center gap-3">
           <Shield className="h-6 w-6 text-primary" />

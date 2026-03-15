@@ -1,6 +1,6 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Layout } from "@/components/layout/Layout";
-import { useListNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from "@workspace/api-client-react";
+import { useListNotifications, useMarkNotificationRead, useMarkAllNotificationsRead, User } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { Bell, BellOff, CheckCheck, Circle } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
-export default function NotificationsPage() {
+export default function NotificationsPage({ user }: { user: User }) {
   const { toast } = useToast();
   const qc = useQueryClient();
 
@@ -36,7 +36,7 @@ export default function NotificationsPage() {
   const unreadCount = (notifications as any[]).filter((n: any) => n.status === "unread").length;
 
   return (
-    <Layout>
+    <Layout user={user}>
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
