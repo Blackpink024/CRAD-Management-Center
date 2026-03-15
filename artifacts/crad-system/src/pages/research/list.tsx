@@ -1,16 +1,54 @@
-import { User, useListResearchRequests } from "@workspace/api-client-react";
+import { useState } from "react";
+import { User, useListResearchRequests, useSubmitPayment } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { format } from "date-fns";
 import { Link } from "wouter";
-import { ChevronRight, Search, Filter } from "lucide-react";
+import { ChevronRight, Search, Filter, CreditCard } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ResearchList({ user, isMyRequests = false }: { user: User, isMyRequests?: boolean }) {
   const params = isMyRequests ? { researcher_id: user.id } : {};
   const { data: requests, isLoading } = useListResearchRequests(params);
+  const { toast } = useToast();
+  const qc = useQueryClient();
+
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<{ id: number; title: string } | null>(null);
+  const [amount, setAmount] = useState("");
+  const [receiptRef, setReceiptRef] = useState("");
+
+  const submitPayment = useSubmitPayment({
+    mutation: {
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: ["/api/research"] });
+        setPaymentOpen(false);
+        setSelectedRequest(null);
+        setAmount("");
+        setReceiptRef("");
+        toast({ title: "Payment submitted successfully. Awaiting staff verification." });
+      },
+      onError: () => {
+        toast({ title: "Failed to submit payment. Please try again.", variant: "destructive" });
+      },
+    },
+  });
+
+  const handleSubmitPayment = () => {
+    if (!selectedRequest || !amount || Number(amount) <= 0) return;
+    submitPayment.mutate({
+      data: {
+        researchId: selectedRequest.id,
+        amount: Number(amount),
+        receiptFile: receiptRef || undefined,
+      },
+    });
+  };
 
   return (
     <Layout user={user}>
@@ -66,14 +104,31 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
                         </div>
                         <div className="flex items-center gap-4 text-sm text-muted-foreground">
                           <span className="font-medium text-foreground/80">{req.researcherName}</span>
-                          <span className="hidden sm:inline">•</span>
+                          <span className="hidden sm:inline">&bull;</span>
                           <span>{req.department}</span>
-                          <span className="hidden sm:inline">•</span>
+                          <span className="hidden sm:inline">&bull;</span>
                           <span>Submitted on {format(new Date(req.createdAt!), "MMM d, yyyy")}</span>
                         </div>
                       </div>
                       
                       <div className="flex items-center gap-4 flex-none">
+                        {isMyRequests && req.status === "pending_payment" && (
+                          <Button
+                            size="sm"
+                            className="gap-1.5"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setSelectedRequest({ id: req.id!, title: req.researchTitle! });
+                              setAmount("");
+                              setReceiptRef("");
+                              setPaymentOpen(true);
+                            }}
+                          >
+                            <CreditCard className="h-4 w-4" />
+                            Submit Payment
+                          </Button>
+                        )}
                         {req.adviserName && (
                           <div className="text-sm text-right hidden lg:block">
                             <p className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Adviser</p>
@@ -90,6 +145,49 @@ export default function ResearchList({ user, isMyRequests = false }: { user: Use
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={paymentOpen} onOpenChange={setPaymentOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle>Submit Payment</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-muted-foreground">Research Title</label>
+              <Input value={selectedRequest?.title ?? ""} disabled className="bg-muted/50" />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Amount (PHP) <span className="text-destructive">*</span></label>
+              <Input
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Receipt Reference / OR Number</label>
+              <Input
+                placeholder="e.g. OR-2026-001 or bank ref number"
+                value={receiptRef}
+                onChange={(e) => setReceiptRef(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Optional. Enter official receipt or bank reference number.</p>
+            </div>
+            <div className="flex gap-2 justify-end pt-2">
+              <Button variant="outline" onClick={() => setPaymentOpen(false)}>Cancel</Button>
+              <Button
+                onClick={handleSubmitPayment}
+                disabled={submitPayment.isPending || !amount || Number(amount) <= 0}
+              >
+                {submitPayment.isPending ? "Submitting..." : "Submit Payment"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }
