@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CRAD Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: research
+    description: Research clearance requests
+  - name: payments
+    description: Payment management
+  - name: reviews
+    description: Review and approval management
+  - name: events
+    description: Events and announcements
+  - name: notifications
+    description: Notification management
+  - name: reports
+    description: Reports and analytics
+  - name: audit
+    description: Audit log operations
+  - name: repository
+    description: Research repository
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,694 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [student, adviser, staff, admin]
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /research:
+    get:
+      operationId: listResearchRequests
+      tags: [research]
+      summary: List research requests
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: researcher_id
+          in: query
+          schema:
+            type: integer
+        - name: adviser_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of research requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResearchRequest"
+    post:
+      operationId: createResearchRequest
+      tags: [research]
+      summary: Submit a new research clearance request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateResearchRequest"
+      responses:
+        "201":
+          description: Research request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchRequest"
+
+  /research/{id}:
+    get:
+      operationId: getResearchRequest
+      tags: [research]
+      summary: Get research request by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Research request found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchRequest"
+    put:
+      operationId: updateResearchRequest
+      tags: [research]
+      summary: Update research request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateResearchRequest"
+      responses:
+        "200":
+          description: Research request updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchRequest"
+
+  /research/{id}/assign-adviser:
+    post:
+      operationId: assignAdviser
+      tags: [research]
+      summary: Assign an adviser to a research request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignAdviserRequest"
+      responses:
+        "200":
+          description: Adviser assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchRequest"
+
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payments
+      parameters:
+        - name: research_id
+          in: query
+          schema:
+            type: integer
+        - name: payment_status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+    post:
+      operationId: submitPayment
+      tags: [payments]
+      summary: Submit payment proof
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentRequest"
+      responses:
+        "201":
+          description: Payment submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{id}:
+    get:
+      operationId: getPayment
+      tags: [payments]
+      summary: Get payment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{id}/verify:
+    post:
+      operationId: verifyPayment
+      tags: [payments]
+      summary: Verify a payment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews
+      parameters:
+        - name: research_id
+          in: query
+          schema:
+            type: integer
+        - name: adviser_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: submitReview
+      tags: [reviews]
+      summary: Submit a review decision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewRequest"
+      responses:
+        "201":
+          description: Review submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/{id}:
+    get:
+      operationId: getReview
+      tags: [reviews]
+      summary: Get review by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Review found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List events
+      parameters:
+        - name: research_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create a new event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventRequest"
+      responses:
+        "201":
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get event by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    put:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEventRequest"
+      responses:
+        "200":
+          description: Event updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /events/{id}/confirm:
+    post:
+      operationId: confirmEventParticipation
+      tags: [events]
+      summary: Confirm participation in an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Participation confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [events]
+      summary: List announcements
+      responses:
+        "200":
+          description: List of announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [events]
+      summary: Create an announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnnouncementRequest"
+      responses:
+        "201":
+          description: Announcement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /announcements/{id}:
+    delete:
+      operationId: deleteAnnouncement
+      tags: [events]
+      summary: Delete announcement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Announcement deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: Get notifications for current user
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: All notifications marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /repository:
+    get:
+      operationId: listRepository
+      tags: [repository]
+      summary: List research repository
+      responses:
+        "200":
+          description: List of repository items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RepositoryItem"
+    post:
+      operationId: addToRepository
+      tags: [repository]
+      summary: Add research to repository
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRepositoryItemRequest"
+      responses:
+        "201":
+          description: Item added to repository
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RepositoryItem"
+
+  /reports/summary:
+    get:
+      operationId: getReportSummary
+      tags: [reports]
+      summary: Get reports summary
+      responses:
+        "200":
+          description: Report summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportSummary"
+
+  /audit-logs:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List audit logs
+      parameters:
+        - name: user_id
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +741,463 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [student, adviser, staff, admin]
+        department:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - role
+
+    CreateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [student, adviser, staff, admin]
+        department:
+          type: string
+      required:
+        - name
+        - email
+        - password
+        - role
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [student, adviser, staff, admin]
+        department:
+          type: string
+
+    ResearchRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        researcherId:
+          type: integer
+        researcherName:
+          type: string
+        researchTitle:
+          type: string
+        department:
+          type: string
+        description:
+          type: string
+        budget:
+          type: number
+        proposalFile:
+          type: string
+        status:
+          type: string
+          enum: [pending_payment, payment_verified, under_review, approved, rejected]
+        assignedAdviser:
+          type: integer
+        adviserName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - researcherId
+        - researchTitle
+        - department
+        - status
+
+    CreateResearchRequest:
+      type: object
+      properties:
+        researchTitle:
+          type: string
+        department:
+          type: string
+        description:
+          type: string
+        budget:
+          type: number
+        proposalFile:
+          type: string
+      required:
+        - researchTitle
+        - department
+        - description
+        - budget
+
+    UpdateResearchRequest:
+      type: object
+      properties:
+        researchTitle:
+          type: string
+        department:
+          type: string
+        description:
+          type: string
+        budget:
+          type: number
+        proposalFile:
+          type: string
+        status:
+          type: string
+
+    AssignAdviserRequest:
+      type: object
+      properties:
+        adviserId:
+          type: integer
+      required:
+        - adviserId
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        researchId:
+          type: integer
+        researchTitle:
+          type: string
+        amount:
+          type: number
+        receiptFile:
+          type: string
+        paymentStatus:
+          type: string
+          enum: [pending, verified, rejected]
+        verifiedBy:
+          type: integer
+        verifiedByName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - researchId
+        - paymentStatus
+
+    CreatePaymentRequest:
+      type: object
+      properties:
+        researchId:
+          type: integer
+        amount:
+          type: number
+        receiptFile:
+          type: string
+      required:
+        - researchId
+        - amount
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        researchId:
+          type: integer
+        researchTitle:
+          type: string
+        adviserId:
+          type: integer
+        adviserName:
+          type: string
+        feedback:
+          type: string
+        decision:
+          type: string
+          enum: [approved, rejected, pending]
+        reviewDate:
+          type: string
+          format: date-time
+      required:
+        - id
+        - researchId
+        - adviserId
+        - decision
+
+    CreateReviewRequest:
+      type: object
+      properties:
+        researchId:
+          type: integer
+        feedback:
+          type: string
+        decision:
+          type: string
+          enum: [approved, rejected]
+      required:
+        - researchId
+        - decision
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        researchId:
+          type: integer
+        researchTitle:
+          type: string
+        eventTitle:
+          type: string
+        eventDate:
+          type: string
+          format: date-time
+        location:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - eventTitle
+        - eventDate
+
+    CreateEventRequest:
+      type: object
+      properties:
+        researchId:
+          type: integer
+        eventTitle:
+          type: string
+        eventDate:
+          type: string
+          format: date-time
+        location:
+          type: string
+        description:
+          type: string
+      required:
+        - eventTitle
+        - eventDate
+
+    UpdateEventRequest:
+      type: object
+      properties:
+        eventTitle:
+          type: string
+        eventDate:
+          type: string
+          format: date-time
+        location:
+          type: string
+        description:
+          type: string
+
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        createdBy:
+          type: integer
+        createdByName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - content
+
+    CreateAnnouncementRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+      required:
+        - title
+        - content
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        message:
+          type: string
+        status:
+          type: string
+          enum: [unread, read]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - message
+        - status
+
+    RepositoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        researchTitle:
+          type: string
+        researcher:
+          type: string
+        department:
+          type: string
+        documentFile:
+          type: string
+        approvedDate:
+          type: string
+          format: date-time
+      required:
+        - id
+        - researchTitle
+        - researcher
+        - department
+
+    CreateRepositoryItemRequest:
+      type: object
+      properties:
+        researchTitle:
+          type: string
+        researcher:
+          type: string
+        department:
+          type: string
+        documentFile:
+          type: string
+        researchId:
+          type: integer
+      required:
+        - researchTitle
+        - researcher
+        - department
+
+    ReportSummary:
+      type: object
+      properties:
+        totalRequests:
+          type: integer
+        pendingPayment:
+          type: integer
+        paymentVerified:
+          type: integer
+        underReview:
+          type: integer
+        approved:
+          type: integer
+        rejected:
+          type: integer
+        totalUsers:
+          type: integer
+        totalAdvisers:
+          type: integer
+        totalEvents:
+          type: integer
+        approvalRate:
+          type: number
+        rejectionRate:
+          type: number
+      required:
+        - totalRequests
+        - pendingPayment
+        - paymentVerified
+        - underReview
+        - approved
+        - rejected
+
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        action:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - action
+        - timestamp

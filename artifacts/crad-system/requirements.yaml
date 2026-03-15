@@ -1,0 +1,20 @@
+packages:
+  "framer-motion": "For page transitions, list animations, and smooth UI interactions"
+  "recharts": "For the admin reports and analytics charts"
+  "date-fns": "For formatting timestamps and dates throughout the application"
+  "@hookform/resolvers": "For Zod form validation"
+  "react-hook-form": "For robust form state management"
+  "zod": "For schema validation"
+
+images:
+  - path: "artifacts/crad-system/public/images/hero-bg.png"
+    description: "Elegant abstract architectural building in navy blue and gold tones with soft lighting and glassmorphism elements, suitable for a professional university application background"
+    aspect_ratio: "16:9"
+  - path: "artifacts/crad-system/public/images/logo.png"
+    description: "Minimalist modern university crest logo in navy blue and gold on a transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated Orval hooks from @workspace/api-client-react
+  - Authentication is session/cookie based (managed via API calls automatically)
+  - Role-based routing relies on user object returned from /api/auth/me

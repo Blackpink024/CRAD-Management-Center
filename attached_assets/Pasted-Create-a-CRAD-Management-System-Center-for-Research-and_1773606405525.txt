@@ -1,0 +1,437 @@
+Create a **CRAD Management System (Center for Research and Development Management System)** that manages research clearance requests, payment processes, adviser assignments, review and approval, and event scheduling. The system must include role-based dashboards for **Student/Researcher, Adviser, Staff, and Admin**, and must use **Supabase as the backend database** so it can run locally in **VS Code**.
+
+The system should be built using a modern web stack such as **React for the frontend and Node.js with Express for the backend**, with **Supabase for authentication, database storage, and real-time notifications**.
+
+The project must support **environment configuration using a .env file** where the Supabase connection will be stored.
+
+Example environment variables:
+
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_ANON_KEY=your_supabase_anon_key
+
+The system must connect to Supabase using the **Supabase JavaScript SDK**.
+
+---
+
+SYSTEM MODULES
+
+MODULE 1: Research Clearance
+
+Description:
+This module allows researchers or students to submit and manage research clearance requests.
+
+Features:
+
+* Students can submit a research clearance request
+* Required fields must include:
+
+  * Researcher name
+  * Department
+  * Research title
+  * Research description
+  * Budget
+  * Proposal file upload
+* The system stores the request in the database
+* The system assigns the status **Pending Payment**
+* A confirmation notification is sent to the researcher
+* Researchers can track their request status in real time
+
+---
+
+MODULE 2: Payment Management
+
+Description:
+After a research clearance request is submitted, payment is required before adviser assignment.
+
+Features:
+
+* Researchers upload payment proof or receipt
+* Staff can view payment submissions
+* Staff verifies the payment
+* After verification the status changes to **Payment Verified**
+* The system sends a notification to the researcher
+
+---
+
+MODULE 3: Assigning Adviser for Review
+
+Description:
+Once payment is verified, staff assigns an adviser to review the research proposal.
+
+Features:
+
+* Staff selects an adviser from the adviser list
+* The adviser receives a notification
+* The research request status becomes **Under Review**
+* The adviser gains access to the proposal and research details
+
+---
+
+MODULE 4: Review and Approval Management
+
+Description:
+The adviser reviews the research proposal and provides feedback.
+
+Features:
+
+* Adviser can download the proposal
+* Adviser can add feedback comments
+* Adviser can approve or reject the research
+
+If approved:
+
+* Status becomes **Approved**
+* The system moves to event scheduling
+
+If rejected:
+
+* Status becomes **Rejected**
+* Researcher receives feedback and may resubmit
+
+---
+
+MODULE 5: Announcement, Events, and Scheduling
+
+Description:
+After approval, events and announcements related to the research are scheduled.
+
+Features:
+
+* Staff can create announcements
+* Staff can schedule events such as:
+
+  * research defense
+  * meetings
+  * presentations
+* Events must include:
+
+  * date
+  * time
+  * location
+  * description
+* Researchers receive notifications for scheduled events
+* Users can confirm their participation
+
+---
+
+ADDITIONAL MODULES
+
+User Management
+
+Description:
+Manages user roles and permissions.
+
+Features:
+Admin can create users with roles:
+
+* Student
+* Adviser
+* Staff
+* Admin
+
+Each role has restricted access to modules.
+
+---
+
+Notifications and Alerts
+
+Description:
+The system automatically notifies users about important updates.
+
+Notifications occur when:
+
+* Research request is submitted
+* Payment is required
+* Payment is verified
+* Adviser is assigned
+* Research is approved or rejected
+* Events are scheduled
+
+Notifications should appear:
+
+* In a notification bell in the dashboard
+* As real-time updates using Supabase
+
+---
+
+Reports and Analytics
+
+Description:
+Admin can generate reports on system activity.
+
+Reports include:
+
+* Pending research requests
+* Payment status
+* Adviser review statistics
+* Approval and rejection rates
+* Event schedules
+
+---
+
+Audit Log
+
+Description:
+Track every important system activity.
+
+Features:
+
+* Log user actions
+* Include timestamps
+* Store records securely
+
+---
+
+DATABASE STRUCTURE (Supabase Tables)
+
+users
+
+* id
+* name
+* email
+* role (student, adviser, staff, admin)
+* department
+* created_at
+
+research_requests
+
+* id
+* researcher_id
+* research_title
+* department
+* description
+* budget
+* proposal_file
+* status
+* assigned_adviser
+* created_at
+
+payments
+
+* id
+* research_id
+* amount
+* receipt_file
+* payment_status
+* verified_by
+* created_at
+
+reviews
+
+* id
+* research_id
+* adviser_id
+* feedback
+* decision
+* review_date
+
+events
+
+* id
+* research_id
+* event_title
+* event_date
+* location
+* description
+
+announcements
+
+* id
+* title
+* content
+* created_by
+* created_at
+
+notifications
+
+* id
+* user_id
+* message
+* status
+* created_at
+
+research_repository
+
+* id
+* research_title
+* researcher
+* department
+* document_file
+* approved_date
+
+audit_logs
+
+* id
+* user_id
+* action
+* timestamp
+
+---
+
+ROLE-BASED DASHBOARDS
+
+Student / Researcher Dashboard
+
+Students can access:
+
+* Submit Research
+* My Research Requests
+* Research Status Tracking
+* Notifications
+
+Students can:
+
+* Submit proposals
+* Upload payment proof
+* View status updates
+* Receive notifications
+
+Students cannot access:
+
+* adviser tools
+* staff tools
+* admin tools
+
+---
+
+Adviser Dashboard
+
+Advisers can access:
+
+* Assigned Reviews
+* Review Management
+* Notifications
+
+Advisers can:
+
+* View assigned research proposals
+* Download proposal documents
+* Submit feedback
+* Approve or reject proposals
+
+---
+
+Staff Dashboard
+
+Staff can access:
+
+* Payment Verification
+* Assign Adviser
+* Announcements
+* Research Repository
+
+Staff can:
+
+* Verify payment submissions
+* Assign advisers to research requests
+* Post announcements
+* Upload approved research papers to the repository
+
+---
+
+Admin Dashboard
+
+Admin has full access to:
+
+* User Management
+* Research Requests
+* Payments
+* Adviser Assignment
+* Announcements
+* Reports and Analytics
+* Research Repository
+* Audit Logs
+
+---
+
+FRONTEND REQUIREMENTS
+
+The system must include a modern responsive interface with:
+
+Login Page
+
+* Supabase authentication
+* Redirect users to their dashboard based on role
+
+Dashboard Layout
+Separate dashboards for:
+
+* Student
+* Adviser
+* Staff
+* Admin
+
+Navigation menus must change depending on the logged-in role.
+
+Example menus:
+
+Student Menu
+
+* Dashboard
+* Submit Research
+* My Requests
+* Notifications
+
+Adviser Menu
+
+* Dashboard
+* Assigned Reviews
+* Notifications
+
+Staff Menu
+
+* Dashboard
+* Payment Verification
+* Assign Adviser
+* Announcements
+* Research Repository
+
+Admin Menu
+
+* Dashboard
+* Users
+* Research Requests
+* Payments
+* Adviser Assignment
+* Announcements
+* Reports
+* Audit Logs
+
+---
+
+PROJECT STRUCTURE
+
+The project must run locally in VS Code and follow a clean structure:
+
+crad-system
+
+backend
+
+* server.js
+* supabaseClient.js
+* routes
+* controllers
+
+frontend
+
+* pages
+* components
+* dashboards
+
+.env
+package.json
+
+---
+
+SYSTEM FEATURES
+
+* User-friendly dashboard
+* Real-time status tracking
+* Automated notifications
+* Role-based access control
+* Secure Supabase authentication
+* Responsive design for desktop and mobile
+* Ability to handle multiple research requests simultaneously
+* Scalable architecture for future system expansion
+
+The interface must be **clean, professional, and easy to navigate**, suitable for academic and research environments.
